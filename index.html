@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartCare Medical Clinic — AI-powered healthcare with real-time medical search, appointment booking, and specialist doctors.">
+  <meta name="keywords" content="SmartCare, medical clinic, AI healthcare, appointment booking, doctors, health">
+  <title>SmartCare Clinic | AI-Powered Healthcare</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── HERO RINGS ── */
+    .hero-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(15,60,143,0.05);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: ringPulse 7s ease-in-out infinite;
+    }
+    .hero-ring:nth-child(2) { width: 700px; height: 700px; border-color: rgba(15,60,143,0.04); animation-delay: 1.5s; }
+    .hero-ring:nth-child(3) { width: 920px; height: 920px; border-color: rgba(13,42,104,0.03); animation-delay: 3s; }
+    .hero-ring:nth-child(4) { width: 1140px; height: 1140px; border-color: rgba(15,60,143,0.02); animation-delay: 4.5s; }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.015); }
+    }
+
+    /* ── FLOATING PARTICLES ── */
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--cyan);
+      opacity: 0;
+      animation: particleFloat linear infinite;
+      pointer-events: none;
+    }
+    @keyframes particleFloat {
+      0%   { opacity: 0; transform: translateY(0) scale(0); }
+      10%  { opacity: 0.6; transform: translateY(-20px) scale(1); }
+      90%  { opacity: 0.3; transform: translateY(-120px) scale(0.5); }
+      100% { opacity: 0; transform: translateY(-150px) scale(0); }
+    }
+
+    /* ── FEATURE CHIP ── */
+    .feature-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(15,60,143,0.06);
+    }
+    .feature-chip span { color: var(--cyan); }
+
+    /* ── SECTION WIDE ── */
+    .section-wide {
+      background: rgba(15,60,143,0.03);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 120px 52px;
+    }
+    .section-wide-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(15,60,143,0.06), rgba(26,95,200,0.06));
+      border: 1px solid rgba(15,60,143,0.15);
+      border-radius: var(--radius-xl);
+      padding: 72px 60px;
+      text-align: center;
+      margin: 80px 52px;
+      max-width: 1240px;
+      margin: 80px auto;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+    .cta-banner h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .cta-banner p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav id="main-nav">
+  <span class="nav-logo">Smart<span>Care</span></span>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#doctors">Doctors</a>
+    <a href="#appointment">Book</a>
+    <a href="#contact">Contact</a>
+    <a href="client.html" style="color:var(--cyan);">Client Portal</a>
+    <a href="admin.html" id="nav-admin-btn" style="display:inline-flex;align-items:center;gap:6px;background:rgba(15,60,143,0.08);border:1px solid rgba(15,60,143,0.2);border-radius:8px;padding:7px 14px;color:var(--text);font-weight:600;font-size:0.82rem;text-decoration:none;transition:all 0.25s;" onmouseover="this.style.background='rgba(15,60,143,0.15)';this.style.borderColor='rgba(15,60,143,0.35)';" onmouseout="this.style.background='rgba(15,60,143,0.08)';this.style.borderColor='rgba(15,60,143,0.2)';">🔐 Admin</a>
+  </div>
+  <button class="nav-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div class="mobile-menu-overlay" id="mobileMenu">
+  <div class="mobile-menu-content">
+    <button class="mobile-menu-close" onclick="toggleMobileMenu()">✕</button>
+    <a href="index.html" onclick="toggleMobileMenu()">Home</a>
+    <a href="#services" onclick="toggleMobileMenu()">Services</a>
+    <a href="#doctors" onclick="toggleMobileMenu()">Doctors</a>
+    <a href="#appointment" onclick="toggleMobileMenu()">Book</a>
+    <a href="#contact" onclick="toggleMobileMenu()">Contact</a>
+    <a href="client.html" onclick="toggleMobileMenu()" class="mobile-cta">Client Portal</a>
+    <a href="admin.html" onclick="toggleMobileMenu()" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(15,60,143,0.08);border:1px solid rgba(15,60,143,0.2);border-radius:10px;padding:14px;color:var(--text);font-weight:700;font-size:0.9rem;text-decoration:none;margin-top:6px;">🔐 Admin Portal</a>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <!-- Decorative rings -->
+  <div class="hero-ring" style="width:500px;height:500px;"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+
+  <!-- Orbs -->
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+
+  <div class="hero-badge">✦ AI-Powered Healthcare Platform</div>
+
+  <h1>Your Health,<br><span class="hero-accent">Powered by Intelligence</span></h1>
+
+  <p>Advanced AI that searches real medical databases to answer your health questions — plus seamless appointment booking and real-time status tracking.</p>
+
+  <div class="hero-btns">
+    <a href="#appointment" class="btn btn-glow">📅 Book Appointment</a>
+    <a href="client.html" class="btn btn-outline">🔍 Track My Status</a>
+  </div>
+
+  <!-- Feature chips -->
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:60px; animation: fadeUp 1.1s 0.3s cubic-bezier(0.25,1,0.5,1) both;">
+    <span class="feature-chip"><span>🤖</span> AI Medical Search</span>
+    <span class="feature-chip"><span>📋</span> Real-time Tracking</span>
+    <span class="feature-chip"><span>🔒</span> Secure & Private</span>
+    <span class="feature-chip"><span>🚨</span> 24/7 Emergency</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" style="animation: fadeUp 1.2s 0.4s cubic-bezier(0.25,1,0.5,1) both;">
+    <div class="stat-item">
+      <span class="stat-num" data-count="50">0</span>
+      <span class="stat-label">Specialist Doctors</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="20000">0</span>
+      <span class="stat-label">Patients Served</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">24/7</span>
+      <span class="stat-label">Emergency Care</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="15">0</span>
+      <span class="stat-label">Specialties</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-label reveal">What We Offer</div>
+  <h2 class="section-title reveal reveal-delay-1">Our Medical Services</h2>
+  <p class="section-sub reveal reveal-delay-2">Comprehensive healthcare solutions delivered by experienced specialists using modern technology.</p>
+
+  <div class="services-grid">
+    <div class="glass-card glow reveal reveal-delay-1">
+      <div class="service-icon-wrap">🩺</div>
+      <h3>General Checkup</h3>
+      <p>Comprehensive health assessments and preventive screenings for all age groups, keeping you ahead of potential issues.</p>
+    </div>
+    <div class="glass-card glow reveal reveal-delay-2">
+      <div class="service-icon-wrap">❤️</div>
+      <h3>Cardiology</h3>
+      <p>Advanced heart care with ECG, echocardiography, and cardiac consultations by board-certified cardiologists.</p>
+    </div>
+    <div class="glass-card glow reveal reveal-delay-3">
+      <div class="service-icon-wrap">👶</div>
+      <h3>Pediatrics</h3>
+      <p>Expert child healthcare from newborns to adolescents, including vaccinations and developmental care.</p>
+    </div>
+    <div class="glass-card glow reveal reveal-delay-4">
+      <div class="service-icon-wrap">🧠</div>
+      <h3>Neurology</h3>
+      <p>Diagnosis and treatment of brain, spine and nervous system disorders using the latest diagnostic tools.</p>
+    </div>
+    <div class="glass-card glow reveal reveal-delay-5">
+      <div class="service-icon-wrap">🔬</div>
+      <h3>Diagnostics</h3>
+      <p>Full laboratory, imaging, and pathology services with rapid results delivered directly to your portal.</p>
+    </div>
+    <div class="glass-card glow reveal reveal-delay-1">
+      <div class="service-icon-wrap">🦷</div>
+      <h3>Dentistry</h3>
+      <p>Complete dental care including cosmetic, restorative, and orthodontic services for the whole family.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<div class="section-wide">
+  <div class="section-wide-inner">
+    <div class="section-label reveal">Simple Process</div>
+    <h2 class="section-title reveal reveal-delay-1">How It Works</h2>
+    <p class="section-sub reveal reveal-delay-2">From booking to real-time tracking — your healthcare journey, simplified in 4 steps.</p>
+
+    <div class="steps-grid">
+      <div class="glass-card step-card reveal reveal-delay-1">
+        <div class="step-num">1</div>
+        <h3>Book Online</h3>
+        <p>Fill in the appointment form with your details, preferred date, and select a specialist doctor.</p>
+      </div>
+      <div class="glass-card step-card reveal reveal-delay-2">
+        <div class="step-num">2</div>
+        <h3>Get Confirmed</h3>
+        <p>Our admin team reviews your request and updates its status to Approved within hours.</p>
+      </div>
+      <div class="glass-card step-card reveal reveal-delay-3">
+        <div class="step-num">3</div>
+        <h3>Track Live</h3>
+        <p>Visit the Client Portal anytime to check your appointment or application status in real-time.</p>
+      </div>
+      <div class="glass-card step-card reveal reveal-delay-4">
+        <div class="step-num">4</div>
+        <h3>Get Treated</h3>
+        <p>Visit SmartCare on your confirmed date and receive world-class medical care from our specialists.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DOCTORS ── -->
+<section id="doctors">
+  <div class="section-label reveal">Meet the Team</div>
+  <h2 class="section-title reveal reveal-delay-1">Our Expert Doctors</h2>
+  <p class="section-sub reveal reveal-delay-2">Board-certified specialists committed to providing you with the highest quality care.</p>
+
+  <div class="doctors-grid">
+    <div class="glass-card doctor-card reveal reveal-delay-1">
+      <div class="doctor-avatar">👨‍⚕️</div>
+      <div class="doctor-info">
+        <h3>Dr. Arjun Mehta</h3>
+        <p>MBBS, MD · 15 yrs experience</p>
+        <span class="doctor-badge">Cardiologist</span>
+      </div>
+    </div>
+    <div class="glass-card doctor-card reveal reveal-delay-2">
+      <div class="doctor-avatar">👩‍⚕️</div>
+      <div class="doctor-info">
+        <h3>Dr. Priya Sharma</h3>
+        <p>MBBS, DCH · 12 yrs experience</p>
+        <span class="doctor-badge">Pediatrician</span>
+      </div>
+    </div>
+    <div class="glass-card doctor-card reveal reveal-delay-3">
+      <div class="doctor-avatar">👨‍⚕️</div>
+      <div class="doctor-info">
+        <h3>Dr. Rahul Verma</h3>
+        <p>MBBS, DM · 18 yrs experience</p>
+        <span class="doctor-badge">Neurologist</span>
+      </div>
+    </div>
+    <div class="glass-card doctor-card reveal reveal-delay-4">
+      <div class="doctor-avatar">👩‍⚕️</div>
+      <div class="doctor-info">
+        <h3>Dr. Sunita Rao</h3>
+        <p>BDS, MDS · 10 yrs experience</p>
+        <span class="doctor-badge">Dentist</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<div class="section-wide" id="testimonials">
+  <div class="section-wide-inner">
+    <div class="section-label reveal">Patient Stories</div>
+    <h2 class="section-title reveal reveal-delay-1">What Our Patients Say</h2>
+    <p class="section-sub reveal reveal-delay-2">Real experiences from people who trust SmartCare for their health.</p>
+
+    <div class="testimonials-grid">
+      <div class="glass-card testimonial-card reveal reveal-delay-1">
+        <p class="testimonial-text">The online appointment system saved me so much time. I booked, got confirmed the same day, and the Client Portal kept me updated throughout. Exceptional experience.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">😊</div>
+          <div>
+            <div class="author-name">Rahul Kumar</div>
+            <div class="author-label">Cardiology Patient</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal reveal-delay-2">
+        <p class="testimonial-text">MediBot AI answered all my medication questions instantly. The drug database is incredibly detailed — I felt informed before I even stepped into the clinic.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩</div>
+          <div>
+            <div class="author-name">Aisha Nair</div>
+            <div class="author-label">General Patient</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal reveal-delay-3">
+        <p class="testimonial-text">Dr. Priya was amazing with my daughter. The pediatric care here is top-notch and the entire process from booking to follow-up was smooth and stress-free.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍👧</div>
+          <div>
+            <div class="author-name">Vikram Desai</div>
+            <div class="author-label">Parent of Pediatric Patient</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APPOINTMENT ── -->
+<section id="appointment">
+  <div class="section-label reveal">Schedule a Visit</div>
+  <h2 class="section-title reveal reveal-delay-1">Book an Appointment</h2>
+  <p class="section-sub reveal reveal-delay-2">Fill in the form below and we'll confirm your appointment within 24 hours. Track the status live in your Client Portal.</p>
+
+  <div class="appt-grid reveal reveal-delay-3">
+    <div class="form-field">
+      <label>Full Name *</label>
+      <input type="text" id="apptName" placeholder="e.g. Rahul Kumar">
+    </div>
+    <div class="form-field">
+      <label>Phone Number *</label>
+      <input type="tel" id="apptPhone" placeholder="10-digit number" maxlength="10">
+    </div>
+    <div class="form-field">
+      <label>Email Address</label>
+      <input type="email" id="apptEmail" placeholder="you@example.com">
+    </div>
+    <div class="form-field">
+      <label>Preferred Date *</label>
+      <input type="date" id="apptDate">
+    </div>
+    <div class="form-field full">
+      <label>Select Doctor *</label>
+      <select id="apptDoctor">
+        <option value="">— Choose a Specialist —</option>
+        <option>Dr. Arjun Mehta – Cardiologist</option>
+        <option>Dr. Priya Sharma – Pediatrician</option>
+        <option>Dr. Rahul Verma – Neurologist</option>
+        <option>Dr. Sunita Rao – Dentist</option>
+      </select>
+    </div>
+    <div class="form-field full">
+      <label>Reason for Visit</label>
+      <input type="text" id="apptReason" placeholder="Brief description of your concern">
+    </div>
+    <div class="full" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <button class="btn btn-glow" onclick="bookAppointment()" style="width:100%; justify-content:center; padding:16px;">
+        📅 Confirm Booking
+      </button>
+      <a href="client.html" class="btn btn-outline" style="justify-content:center; padding:16px;">
+        🔍 Track My Status
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ── -->
+<div style="padding: 0 52px; max-width: 1340px; margin: 0 auto;">
+  <div class="cta-banner reveal">
+    <div class="section-label" style="margin-bottom:20px; display:inline-flex;">🤖 MediBot AI</div>
+    <h2>Ask Anything About Your <span style="background:linear-gradient(135deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Health</span></h2>
+    <p>Our AI assistant powered by FDA & NIH databases can answer medication questions, explain symptoms, and provide medical information instantly.</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="#" onclick="toggleChat(); return false;" class="btn btn-glow">💬 Chat with MediBot</a>
+      <a href="#appointment" class="btn btn-outline">📅 Book a Doctor Instead</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONTACT ── -->
+<section id="contact" style="text-align:center;">
+  <div class="section-label reveal">Get in Touch</div>
+  <h2 class="section-title reveal reveal-delay-1">Contact Us</h2>
+  <p class="section-sub reveal reveal-delay-2" style="margin: 0 auto;">We're here to help. Reach out through any of the channels below.</p>
+
+  <div class="contact-grid">
+    <div class="glass-card contact-card reveal reveal-delay-1">
+      <div class="contact-icon">📞</div>
+      <div class="contact-title">Phone</div>
+      <div class="contact-value">+91 98765 43210</div>
+    </div>
+    <div class="glass-card contact-card reveal reveal-delay-2">
+      <div class="contact-icon">✉️</div>
+      <div class="contact-title">Email</div>
+      <div class="contact-value">care@smartcare.in</div>
+    </div>
+    <div class="glass-card contact-card reveal reveal-delay-3">
+      <div class="contact-icon">📍</div>
+      <div class="contact-title">Location</div>
+      <div class="contact-value">123 Health Street, Mumbai</div>
+    </div>
+    <div class="glass-card contact-card reveal reveal-delay-4">
+      <div class="contact-icon">🕘</div>
+      <div class="contact-title">Hours</div>
+      <div class="contact-value">Mon–Sat: 9 AM – 8 PM</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Smart<span>Care</span></span>
+      <p>Advanced AI-powered healthcare platform delivering compassionate, technology-driven medical care to thousands of patients across India.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="#services">Services</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#doctors">Our Doctors</a>
+      <a href="#appointment">Book Appointment</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Portals</h4>
+      <a href="client.html">Client Portal</a>
+      <a href="#appointment">Emergency Booking</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 SmartCare Medical Clinic. All rights reserved. &bull; <a href="admin.html" style="color:var(--muted); opacity:0.6; text-decoration:none; margin-left:8px;">Staff Access</a></p>
+    <div class="footer-tags">
+      <span class="footer-tag">AI-Powered</span>
+      <span class="footer-tag">Secure</span>
+      <span class="footer-tag">Trusted</span>
+      <span class="footer-tag">24/7 Emergency</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ── AI CHATBOT ── -->
+<div id="chatbot">
+  <div id="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-title">MediBot AI</div>
+        <div class="chat-status"><span class="status-dot"></span> Online · Medical Search Active</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="chat-icon-btn" onclick="toggleChat()" title="Minimize">✕</button>
+    </div>
+  </div>
+  <div id="chat-messages"></div>
+  <div id="chat-input-area">
+    <input type="text" id="userInput" placeholder="Ask any medical question..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button id="sendBtn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- FAB button to reopen chat -->
+<button id="chat-fab" onclick="toggleChat()" title="Open MediBot">🤖</button>
+
+<script src="client_db.js"></script>
+<script src="drugs_db.js"></script>
+<script src="chatbot.js"></script>
+<script>
+  // ── SCROLL-REVEAL ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── COUNT-UP STATS ──
+  function countUp(el, target) {
+    const suffix = target >= 1000 ? 'K+' : '+';
+    const disp   = target >= 1000 ? target / 1000 : target;
+    let curr = 0;
+    const step = disp / 60;
+    const interval = setInterval(() => {
+      curr += step;
+      if (curr >= disp) { curr = disp; clearInterval(interval); }
+      el.textContent = (Number.isInteger(disp) ? Math.floor(curr) : curr.toFixed(0)) + suffix;
+    }, 16);
+  }
+  const statsObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.stat-num[data-count]').forEach(el => countUp(el, parseInt(el.dataset.count)));
+        statsObs.disconnect();
+      }
+    });
+  }, { threshold: 0.4 });
+  const statsEl = document.querySelector('.stats');
+  if (statsEl) statsObs.observe(statsEl);
+
+  // ── NAV SCROLL ──
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ── SET MIN DATE FOR APPOINTMENT ──
+  const today = new Date();
+  const yyyy  = today.getFullYear();
+  const mm    = String(today.getMonth()+1).padStart(2,'0');
+  const dd    = String(today.getDate()).padStart(2,'0');
+  const apptDateEl = document.getElementById('apptDate');
+  if (apptDateEl) apptDateEl.min = `${yyyy}-${mm}-${dd}`;
+
+  // ── BOOK APPOINTMENT ──
+  async function bookAppointment() {
+    const name   = document.getElementById('apptName')?.value.trim();
+    const phone  = document.getElementById('apptPhone')?.value.trim();
+    const email  = document.getElementById('apptEmail')?.value.trim();
+    const date   = document.getElementById('apptDate')?.value;
+    const doctor = document.getElementById('apptDoctor')?.value;
+    const reason = document.getElementById('apptReason')?.value.trim();
+
+    if (!name)   { showToast('Please enter your full name', 'warn'); return; }
+    if (!phone)  { showToast('Please enter your phone number', 'warn'); return; }
+    if (!/^\d{10}$/.test(phone)) { showToast('Phone must be exactly 10 digits', 'warn'); return; }
+    if (!date)   { showToast('Please select an appointment date', 'warn'); return; }
+    if (!doctor) { showToast('Please select a doctor', 'warn'); return; }
+
+    const btn = document.querySelector('button[onclick="bookAppointment()"]');
+    if (btn) { btn.textContent = '⏳ Booking...'; btn.disabled = true; }
+
+    try {
+      const id = await saveAppointment({ name, phone, email, date, doctor, reason });
+      showToast('✅ Appointment booked! ID: ' + id, 'success');
+      // Clear form
+      ['apptName','apptPhone','apptEmail','apptDoctor','apptReason'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('apptDate').value = '';
+    } catch (e) {
+      showToast('Error: ' + (e.message || 'Could not book appointment. Is the server running?'), 'error');
+      console.error(e);
+    } finally {
+      if (btn) { btn.textContent = '📅 Confirm Booking'; btn.disabled = false; }
+    }
+  }
+
+  // ── MOBILE MENU TOGGLE ──
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    if (menu) menu.classList.toggle('active');
+  }
+
+  // ── SMOOTH SCROLL FOR NAV LINKS ──
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

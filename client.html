@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartCare Patient Portal — Book and track your appointments in real-time.">
+  <title>Patient Portal | SmartCare</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .portal-hero {
+      background: linear-gradient(135deg, rgba(15,60,143,0.06), rgba(13,42,104,0.06));
+      border-bottom: 1px solid var(--border);
+      padding: 100px 52px 60px;
+      text-align: center;
+    }
+    .portal-hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+    .portal-hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+    .portal-body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 52px 40px 80px;
+    }
+    .search-box {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .search-box input {
+      flex: 1;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .search-box input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(15,60,143,0.1);
+      background: #fff;
+    }
+    .search-box input::placeholder { color: var(--faint); }
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .result-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .result-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 4px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--muted);
+    }
+    .empty-state .ei { font-size: 3rem; display: block; margin-bottom: 16px; opacity: 0.4; }
+    .empty-state p { font-size: 0.95rem; line-height: 1.7; }
+    .loading-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.2s infinite;
+    }
+    @keyframes dots {
+      0%   { content: '.'; }
+      33%  { content: '..'; }
+      66%  { content: '...'; }
+    }
+    .result-card-detail {
+      font-size: 0.82rem;
+      color: var(--faint);
+      margin-top: 4px;
+    }
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .success-banner {
+      background: rgba(26,122,80,0.07);
+      border: 1px solid rgba(26,122,80,0.18);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.4s ease;
+      font-size: 0.9rem;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav id="main-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none;">Smart<span>Care</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#doctors">Doctors</a>
+    <a href="index.html#appointment">Book</a>
+    <a href="client.html" class="nav-cta">Patient Portal</a>
+  </div>
+  <button class="nav-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div class="mobile-menu-overlay" id="mobileMenu">
+  <div class="mobile-menu-content">
+    <button class="mobile-menu-close" onclick="toggleMobileMenu()">✕</button>
+    <a href="index.html" onclick="toggleMobileMenu()">Home</a>
+    <a href="index.html#services" onclick="toggleMobileMenu()">Services</a>
+    <a href="index.html#doctors" onclick="toggleMobileMenu()">Doctors</a>
+    <a href="index.html#appointment" onclick="toggleMobileMenu()">Book</a>
+    <a href="client.html" onclick="toggleMobileMenu()" class="mobile-cta">Patient Portal</a>
+  </div>
+</div>
+
+<!-- ── PORTAL HERO ── -->
+<div class="portal-hero">
+  <div class="section-label" style="margin-bottom:20px;">Patient Services</div>
+  <h1>Patient <span style="background:linear-gradient(135deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Portal</span></h1>
+  <p>Track your clinic appointments in real-time, or request a new booking online.</p>
+</div>
+
+<!-- ── PORTAL BODY ── -->
+<div class="portal-body">
+  <div class="glass-card" style="padding:0; overflow:visible;">
+    <!-- Tabs -->
+    <div style="padding: 28px 32px 0;">
+      <div class="tabs" style="margin-bottom: 0;">
+        <button class="tab-btn active" id="btn-track-appts" onclick="switchTab('track-appts')">📅 My Appointments</button>
+        <button class="tab-btn" id="btn-book-appt" onclick="switchTab('book-appt')">📝 Book New Appointment</button>
+      </div>
+    </div>
+
+    <div style="padding: 32px;">
+
+      <!-- ── TRACK APPOINTMENTS TAB ── -->
+      <div id="tab-track-appts" class="tab-content active">
+        <div style="margin-bottom:28px;">
+          <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">Track Your Appointments</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Enter your registered phone number to view all your appointment statuses.</p>
+        </div>
+        <div class="form-field" style="max-width:480px;">
+          <label>Registered Phone Number</label>
+          <div class="search-box">
+            <input type="tel" id="trackApptsPhone" placeholder="e.g. 9876543210" maxlength="10"
+              onkeydown="if(event.key==='Enter') trackAppointments()">
+            <button class="btn btn-glow" onclick="trackAppointments()" style="padding:14px 24px; white-space:nowrap;">
+              🔍 Search
+            </button>
+          </div>
+          <p class="form-hint">Enter the 10-digit phone number used during booking.</p>
+        </div>
+        <div id="resultsApptsArea" style="margin-top:32px;"></div>
+      </div>
+
+      <!-- ── BOOK APPOINTMENT TAB ── -->
+      <div id="tab-book-appt" class="tab-content">
+        <div style="margin-bottom:28px;">
+          <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">Book New Appointment</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Fill in the details below to request a new medical consultation.</p>
+        </div>
+        <div id="apptSuccessBanner" style="display:none;" class="success-banner">
+          ✅ <span id="apptSuccessMsg">Appointment requested successfully!</span>
+        </div>
+        <div class="appt-grid" style="margin-top:0; border:none; background:transparent; padding:0; backdrop-filter:none;">
+          <div class="form-field">
+            <label>Full Name *</label>
+            <input type="text" id="appName" placeholder="Your full name">
+          </div>
+          <div class="form-field">
+            <label>Phone Number *</label>
+            <input type="tel" id="appPhone" placeholder="10-digit number" maxlength="10">
+          </div>
+          <div class="form-field">
+            <label>Email Address</label>
+            <input type="email" id="appEmail" placeholder="name@example.com">
+          </div>
+          <div class="form-field">
+            <label>Preferred Date *</label>
+            <input type="date" id="appDate">
+          </div>
+          <div class="form-field full">
+            <label>Select Doctor *</label>
+            <select id="appDoctor">
+              <option value="">-- Choose Doctor / Specialist --</option>
+              <option value="Dr. Arjun Mehta – Cardiology">👨‍⚕️ Dr. Arjun Mehta — Cardiology</option>
+              <option value="Dr. Priya Sharma – Pediatrics">👩‍⚕️ Dr. Priya Sharma — Pediatrics</option>
+              <option value="Dr. Rahul Verma – Neurology">👨‍⚕️ Dr. Rahul Verma — Neurology</option>
+              <option value="Dr. Sunita Rao – Dentistry">👩‍⚕️ Dr. Sunita Rao — Dentistry</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>Reason for Visit</label>
+            <input type="text" id="appReason" placeholder="Briefly describe your symptoms or reason for visit...">
+          </div>
+          <div class="full" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+            <button class="btn btn-glow" onclick="submitClientAppointment()" id="submitApptBtn"
+              style="width:100%; justify-content:center; padding:16px;">
+              📅 Book Appointment
+            </button>
+            <button class="btn btn-outline" onclick="switchTab('track-appts')"
+              style="width:100%; justify-content:center; padding:16px;">
+              🔍 Track Bookings
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Info cards -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:24px;">
+    <div class="glass-card" style="padding:24px; text-align:center;">
+      <div style="font-size:1.8rem; margin-bottom:10px;">⚡</div>
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Real-time Tracking</div>
+      <div style="color:var(--muted); font-size:0.82rem; line-height:1.6;">Status updates as soon as admin reviews your booking request.</div>
+    </div>
+    <div class="glass-card" style="padding:24px; text-align:center;">
+      <div style="font-size:1.8rem; margin-bottom:10px;">🔒</div>
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Secure & Private</div>
+      <div style="color:var(--muted); font-size:0.82rem; line-height:1.6;">Your details are protected and only accessible with your phone number.</div>
+    </div>
+    <div class="glass-card" style="padding:24px; text-align:center;">
+      <div style="font-size:1.8rem; margin-bottom:10px;">📞</div>
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Need Help?</div>
+      <div style="color:var(--muted); font-size:0.82rem; line-height:1.6;">Call us at <strong style="color:var(--text);">+91 98765 43210</strong> Mon–Sat 9AM–8PM.</div>
+    </div>
+  </div>
+</div>
+
+<script src="client_db.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('btn-' + tab)?.classList.add('active');
+  document.getElementById('tab-' + tab)?.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+initClientDB().catch(console.error);
+
+// Set default date to today
+document.addEventListener('DOMContentLoaded', () => {
+  const dateInput = document.getElementById('appDate');
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+  }
+});
+
+// Nav scroll effect
+const nav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ══════════════════════════════════════════════════════════
+//  BOOK APPOINTMENT
+// ══════════════════════════════════════════════════════════
+async function submitClientAppointment() {
+  const name   = document.getElementById('appName').value.trim();
+  const phone  = document.getElementById('appPhone').value.trim();
+  const email  = document.getElementById('appEmail').value.trim();
+  const date   = document.getElementById('appDate').value;
+  const doctor = document.getElementById('appDoctor').value;
+  const reason = document.getElementById('appReason').value.trim();
+
+  if (!name)   { showToast('Please enter your full name', 'warn'); return; }
+  if (!phone)  { showToast('Please enter your phone number', 'warn'); return; }
+  if (!/^\d{10}$/.test(phone)) { showToast('Phone must be exactly 10 digits', 'warn'); return; }
+  if (!date)   { showToast('Please select an appointment date', 'warn'); return; }
+  if (!doctor) { showToast('Please choose a preferred doctor', 'warn'); return; }
+
+  const btn = document.getElementById('submitApptBtn');
+  btn.textContent = '⏳ Requesting...';
+  btn.disabled = true;
+
+  try {
+    const id = await saveAppointment({ name, phone, email, date, doctor, reason });
+    showToast('✅ Appointment requested! ID: ' + id, 'success');
+
+    // Show success banner
+    const banner = document.getElementById('apptSuccessBanner');
+    document.getElementById('apptSuccessMsg').textContent =
+      `Appointment requested successfully! Your reference ID is ${id}. Track it using your phone number.`;
+    banner.style.display = 'flex';
+
+    // Clear fields
+    document.getElementById('appName').value = '';
+    document.getElementById('appPhone').value = '';
+    document.getElementById('appEmail').value = '';
+    document.getElementById('appDate').value = '';
+    document.getElementById('appDoctor').value = '';
+    document.getElementById('appReason').value = '';
+
+    // Auto-switch to tracking tab
+    setTimeout(() => {
+      banner.style.display = 'none';
+      switchTab('track-appts');
+      document.getElementById('trackApptsPhone').value = phone;
+      trackAppointments();
+    }, 2500);
+  } catch (e) {
+    showToast('Error booking appointment. Is the server running?', 'error');
+    console.error(e);
+  } finally {
+    btn.textContent = '📅 Book Appointment';
+    btn.disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TRACK APPOINTMENTS
+// ══════════════════════════════════════════════════════════
+async function trackAppointments() {
+  const phone = document.getElementById('trackApptsPhone').value.trim();
+  const area  = document.getElementById('resultsApptsArea');
+
+  if (!phone)              { showToast('Enter a phone number', 'warn'); return; }
+  if (!/^\d{10}$/.test(phone)) { showToast('Phone must be exactly 10 digits', 'warn'); return; }
+
+  area.innerHTML = '<div class="loading-state">🔍 Searching your appointments<span class="loading-dots"></span></div>';
+
+  try {
+    const appts = await getAppointmentsByPhone(phone);
+
+    if (!appts || appts.length === 0) {
+      area.innerHTML = `
+        <div class="empty-state">
+          <span class="ei">📅</span>
+          <p>No appointments found for <strong>${phone}</strong>.<br>
+          Request one using the <a href="#" onclick="switchTab('book-appt')" style="color:var(--cyan);">Book Appointment</a> tab.</p>
+        </div>`;
+      return;
+    }
+
+    appts.sort((a, b) => new Date(b.bookedAt || b.date) - new Date(a.bookedAt || a.date));
+
+    area.innerHTML = `
+      <div class="result-header">
+        <h3>Your Appointments</h3>
+        <span class="result-count">${appts.length} record${appts.length !== 1 ? 's' : ''} found</span>
+      </div>`;
+
+    appts.forEach(appt => {
+      const dateLabel  = appt.date || '—';
+      const bookedDate = appt.bookedAt ? new Date(appt.bookedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+      const statusIcon = appt.status === 'Approved' ? '✅' : appt.status === 'Rejected' ? '❌' : '⏳';
+      area.innerHTML += `
+        <div class="result-card">
+          <div class="result-info">
+            <h4>${statusIcon} ${escHtml(appt.doctor || 'Unknown Doctor')}</h4>
+            <p>Appointment Date: <strong>${dateLabel}</strong> &nbsp;|&nbsp; Reason: ${escHtml(appt.reason || '—')}</p>
+            <div class="result-card-detail">ID: ${appt.id} &nbsp;&bull;&nbsp; Booked on: ${bookedDate}</div>
+          </div>
+          <span class="status-badge status-${appt.status}">${appt.status}</span>
+        </div>`;
+    });
+  } catch (e) {
+    area.innerHTML = `<div class="empty-state"><span class="ei">⚠️</span><p>Error fetching data. Make sure the server is running at <strong>localhost:3000</strong>.</p></div>`;
+    console.error(e);
+  }
+}
+
+// ── MOBILE MENU TOGGLE ──
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMenu');
+  if (menu) menu.classList.toggle('active');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

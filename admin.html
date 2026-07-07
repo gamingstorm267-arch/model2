@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartCare Admin Dashboard — Manage appointments and client applications.">
+  <title>Admin Dashboard | SmartCare</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ═══════════════════════════════════════════════
+       ADMIN-SPECIFIC OVERRIDES & RESPONSIVE ADDITIONS
+    ═══════════════════════════════════════════════ */
+    body { overflow-x: hidden; }
+
+    /* ── MOBILE TOPBAR ── */
+    .admin-topbar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      z-index: 1500;
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(15,60,143,0.08);
+    }
+
+    .topbar-brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .topbar-brand span {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-ham {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-ham span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .topbar-ham.open span:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+    .topbar-ham.open span:nth-child(2) { opacity: 0; }
+    .topbar-ham.open span:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+    /* ── ADMIN SHELL LAYOUT ── */
+    .admin-shell {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .admin-sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.97);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.25,1,0.5,1);
+    }
+
+    .sidebar-logo-area {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-logo span {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sidebar-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-tagline {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+    }
+
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px;
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .sidebar-nav-item:hover {
+      background: var(--cyan-dim);
+      color: var(--text);
+    }
+
+    .sidebar-nav-item.active {
+      background: rgba(15,60,143,0.1);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .sidebar-nav-item .sni-icon { font-size: 0.95rem; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--error);
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .sidebar-logout-btn:hover { background: rgba(248,113,113,0.15); }
+
+    /* Mobile drawer overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,22,50,0.4);
+      backdrop-filter: blur(6px);
+      z-index: 1400;
+    }
+
+    .sidebar-overlay.open { display: block; }
+
+    /* ── MAIN PANEL ── */
+    .admin-main {
+      flex: 1;
+      min-width: 0;
+      padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 36px);
+    }
+
+    /* ── PAGE HEADER (desktop replaces old admin-header) ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header-left h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .page-header-left p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .page-header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── REFRESH BUTTON ── */
+    .refresh-btn {
+      background: rgba(15,60,143,0.07);
+      border: 1px solid rgba(15,60,143,0.18);
+      color: var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .refresh-btn:hover {
+      background: rgba(15,60,143,0.14);
+      transform: translateY(-1px);
+    }
+
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+
+    /* ── PANEL CONTENT ── */
+    .panel-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 3vw, 32px);
+      margin-bottom: 24px;
+      box-shadow: 0 2px 16px rgba(15,60,143,0.05);
+    }
+
+    .panel-section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-section-header h2 {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .panel-section-header p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ── CARD VIEW (mobile) ── */
+    .cards-view { display: none; }
+
+    .data-card {
+      background: rgba(255,255,255,0.97);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 1px 6px rgba(15,60,143,0.05);
+    }
+
+    .data-card:hover {
+      border-color: rgba(15,60,143,0.25);
+      box-shadow: 0 4px 16px rgba(15,60,143,0.1);
+    }
+
+    .dc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dc-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .dc-id {
+      font-size: 0.7rem;
+      color: var(--faint);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .dc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dc-field label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .dc-field span {
+      font-size: 0.875rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .dc-field.dc-full { grid-column: 1 / -1; }
+
+    .dc-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dc-footer label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* ── CONFIRM MODAL ── */
+    .confirm-modal {
+      position: fixed; inset: 0;
+      background: rgba(10,22,50,0.5);
+      backdrop-filter: blur(12px);
+      z-index: 5000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+      padding: 16px;
+    }
+
+    .confirm-modal.show { opacity: 1; pointer-events: all; }
+
+    .confirm-box {
+      background: rgba(255,255,255,0.99);
+      border: 1px solid rgba(15,60,143,0.15);
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 5vw, 44px);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: fadeUp 0.3s ease;
+      box-shadow: 0 24px 64px rgba(15,60,143,0.18);
+    }
+
+    .confirm-box .ci { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+    .confirm-box h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+    .confirm-box p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: 12px; }
+    .confirm-actions button { flex: 1; }
+
+    /* ── NAV DROPDOWN ── */
+    .nav-dropdown { position: relative; display: inline-block; }
+    .nav-dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0; top: 100%;
+      background: rgba(255,255,255,0.99);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 180px;
+      box-shadow: 0 10px 30px rgba(15,60,143,0.14);
+      z-index: 1000;
+      margin-top: 8px;
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+    }
+    .nav-dropdown-content a {
+      color: var(--text);
+      padding: 12px 18px;
+      text-decoration: none;
+      display: block;
+      font-size: 0.85rem;
+      transition: background 0.25s, color 0.25s;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .nav-dropdown-content a:last-child { border-bottom: none; }
+    .nav-dropdown-content a:hover { background: rgba(15,60,143,0.06); color: var(--cyan); }
+    .nav-dropdown:hover .nav-dropdown-content { display: block; }
+
+    /* Search highlight */
+    .search-highlight { background: rgba(15,60,143,0.15); border-radius: 3px; padding: 0 2px; }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+
+    /* Tablet + Mobile */
+    @media (max-width: 900px) {
+      .admin-topbar { display: flex; }
+
+      .admin-sidebar {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        height: calc(100vh - 60px);
+        width: min(260px, 80vw);
+        z-index: 1450;
+        transform: translateX(-100%);
+      }
+
+      .admin-sidebar.open { transform: translateX(0); }
+
+      .admin-layout { display: block; }
+
+      .admin-main {
+        padding-top: 76px;
+      }
+
+      /* Card view on mobile */
+      .table-wrapper { display: none; }
+      .cards-view { display: block; }
+
+      .panel-section-header { flex-direction: column; align-items: flex-start; }
+      .panel-actions { width: 100%; }
+      .panel-actions .btn-sm { flex: 1; justify-content: center; }
+
+      .page-header { gap: 12px; }
+      .page-header-actions { width: 100%; }
+    }
+
+    /* Small mobile */
+    @media (max-width: 480px) {
+      .dc-grid { grid-template-columns: 1fr; }
+      .admin-stats { grid-template-columns: repeat(2, 1fr) !important; }
+      .confirm-actions { flex-direction: column; }
+      .tabs { gap: 6px; }
+      .tab-btn { flex: 1; text-align: center; padding: 9px 10px; font-size: 0.8rem; }
+    }
+
+    /* Large desktop */
+    @media (min-width: 1280px) {
+      .admin-sidebar { width: 270px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════
+     CONFIRM MODAL
+════════════════════════════════════════ -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-box">
+    <span class="ci" id="confirmIcon">🗑️</span>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirm()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     LOGIN OVERLAY
+════════════════════════════════════════ -->
+<div id="loginOverlay" role="dialog" aria-modal="true" aria-label="Admin Login">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p>Enter your administrator password to access the SmartCare dashboard.</p>
+    <input type="password" id="adminPwd" placeholder="••••••••••"
+      autocomplete="current-password"
+      onkeydown="if(event.key==='Enter') loginAdmin()">
+    <button class="btn btn-glow" style="justify-content:center;" onclick="loginAdmin()" id="loginBtn">
+      Sign In to Dashboard
+    </button>
+    <div style="margin-top:16px;">
+      <a href="index.html" style="color:var(--muted); font-size:0.85rem; text-decoration:none;">← Back to Main Site</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ADMIN APP SHELL
+════════════════════════════════════════ -->
+<div class="admin-shell" id="adminShell">
+
+  <!-- Mobile Topbar -->
+  <header class="admin-topbar">
+    <div class="topbar-brand">Smart<span>Care</span> Admin</div>
+    <button class="topbar-ham" id="adminHam" onclick="toggleAdminSidebar()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Drawer overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeAdminSidebar()"></div>
+
+  <div class="admin-layout">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-logo-area">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">⚕️</div>
+          Smart<span>Care</span>
+        </div>
+        <div class="sidebar-tagline">Medical Admin Panel</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-nav-label">Dashboard</div>
+        <button class="sidebar-nav-item active" id="sideTabAppts" onclick="switchAdminTab('appts'); closeAdminSidebar()">
+          <span class="sni-icon">📅</span> Appointments
+        </button>
+
+        <button class="sidebar-nav-item" id="sideTabSettings" onclick="switchAdminTab('settings'); closeAdminSidebar()">
+          <span class="sni-icon">⚙️</span> Settings
+        </button>
+
+        <div class="sidebar-nav-label">Navigation</div>
+        <a href="index.html" class="sidebar-nav-item">
+          <span class="sni-icon">🏠</span> Main Site
+        </a>
+        <a href="client.html" class="sidebar-nav-item">
+          <span class="sni-icon">👤</span> Client Portal
+        </a>
+
+        <div class="sidebar-nav-label">Actions</div>
+        <button class="sidebar-nav-item" onclick="refreshData(null); closeAdminSidebar()">
+          <span class="sni-icon">🔄</span> Refresh Data
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-logout-btn" onclick="logoutAdmin()">
+          🚪 Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="admin-main">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>SmartCare Admin Dashboard</h1>
+          <p>Medical Management & Records Panel</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="refresh-btn" onclick="refreshData(this)" title="Refresh data">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Refresh
+          </button>
+          <div class="nav-dropdown">
+            <button class="btn btn-outline" style="padding:10px 18px; font-size:0.85rem;">
+              🌐 Links ▾
+            </button>
+            <div class="nav-dropdown-content">
+              <a href="index.html#services">Services</a>
+              <a href="index.html#how-it-works">How It Works</a>
+              <a href="index.html#doctors">Doctors</a>
+              <a href="index.html#appointment">Book</a>
+              <a href="index.html#contact">Contact</a>
+              <a href="client.html">Client Portal</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="admin-stats" id="adminStats">
+        <div class="admin-stat-card" style="--c: var(--cyan)">
+          <span class="s-num" id="statTotal">—</span>
+          <span class="s-label" id="lblTotal">Total</span>
+        </div>
+        <div class="admin-stat-card" style="--c: var(--warn)">
+          <span class="s-num" id="statPending">—</span>
+          <span class="s-label">Pending</span>
+        </div>
+        <div class="admin-stat-card" style="--c: var(--success)">
+          <span class="s-num" id="statApproved">—</span>
+          <span class="s-label">Approved</span>
+        </div>
+        <div class="admin-stat-card" style="--c: var(--error)">
+          <span class="s-num" id="statRejected">—</span>
+          <span class="s-label">Rejected</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabAppts" onclick="switchAdminTab('appts')">📅 Appointments</button>
+        <button class="tab-btn" id="tabSettings" onclick="switchAdminTab('settings')">⚙️ Settings</button>
+      </div>
+
+      <!-- ── APPOINTMENTS PANEL ── -->
+      <div id="panel-appts" class="tab-content active">
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <div>
+              <h2>📅 Appointments</h2>
+              <p>Manage patient appointment requests</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn-sm btn-export" onclick="exportCSV('appts')">⬇ Export CSV</button>
+              <button class="btn-sm btn-clear"  onclick="confirmClear('appts')">🗑 Clear All</button>
+            </div>
+          </div>
+
+          <div class="controls">
+            <input type="text" id="searchApptBox" placeholder="🔍 Search by name, ID, phone, doctor…" oninput="renderApptTable()" autocomplete="off" style="flex:1; min-width:0;">
+            <select id="filterApptStatus" onchange="renderApptTable()">
+              <option value="">All Statuses</option>
+              <option value="Pending">⏳ Pending</option>
+              <option value="Approved">✅ Approved</option>
+              <option value="Rejected">❌ Rejected</option>
+            </select>
+          </div>
+
+          <!-- Desktop table -->
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Appt ID</th>
+                  <th>Patient</th>
+                  <th>Phone</th>
+                  <th>Doctor</th>
+                  <th>Date</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Booked On</th>
+                </tr>
+              </thead>
+              <tbody id="tableApptBody">
+                <tr><td colspan="8"><div class="empty"><span class="empty-icon">⏳</span>Loading…</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="cards-view" id="apptCardsView"></div>
+        </div>
+      </div>
+
+
+
+      <!-- ── SETTINGS PANEL ── -->
+      <div id="panel-settings" class="tab-content">
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <div>
+              <h2>⚙️ System Settings</h2>
+              <p>Configure third-party integrations and global API keys</p>
+            </div>
+          </div>
+
+          <div class="appt-grid" style="margin-top:0; border:none; background:transparent; padding:0; backdrop-filter:none; max-width:600px;">
+            <div class="form-field full">
+              <label>Gemini API Key (for MediBot AI)</label>
+              <input type="password" id="adminGeminiKey" placeholder="Enter Gemini API key (AIzaSy...)">
+              <p class="form-hint">Used securely by the server to power the MediBot AI chatbot. Patients will not see this key.</p>
+            </div>
+            <div class="full" style="margin-top:16px;">
+              <button class="btn btn-glow" onclick="saveAdminSettings()">💾 Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  SIDEBAR CONTROLS
+// ══════════════════════════════════════════════════════════
+function toggleAdminSidebar() {
+  const s = document.getElementById('adminSidebar');
+  const h = document.getElementById('adminHam');
+  const o = document.getElementById('sidebarOverlay');
+  s.classList.toggle('open');
+  h.classList.toggle('open');
+  o.classList.toggle('open');
+}
+
+function closeAdminSidebar() {
+  document.getElementById('adminSidebar').classList.remove('open');
+  document.getElementById('adminHam').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  const typeMap = { success:'success-toast', error:'error-toast', warn:'warn-toast', warning:'warn-toast', info:'info-toast' };
+  t.textContent = msg;
+  t.className = typeMap[type] || 'info-toast';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  AUTH & API WRAPPERS
+// ══════════════════════════════════════════════════════════
+const BASE_URL = window.location.origin.startsWith('file') ? 'http://localhost:3000' : '';
+
+async function adminFetch(url, options = {}) {
+  const fullUrl = url.startsWith('http') ? url : BASE_URL + url;
+  options.headers = options.headers || {};
+  if (!(options.headers instanceof Headers)) options.headers = new Headers(options.headers);
+  const token = localStorage.getItem('admin_token');
+  if (token) options.headers.set('Authorization', token);
+  if (options.body && !options.headers.has('Content-Type')) options.headers.set('Content-Type', 'application/json');
+  options.credentials = 'include';
+  return fetch(fullUrl, options);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res  = await adminFetch('/api/admin/check-auth');
+    const data = await res.json();
+    if (data.authenticated) showDashboard();
+  } catch (err) { console.warn('Auth check failed', err); }
+});
+
+async function loginAdmin() {
+  const pwd = document.getElementById('adminPwd').value;
+  const btn = document.getElementById('loginBtn');
+  if (!pwd) { showToast('Enter a password', 'warn'); return; }
+
+  btn.textContent = 'Signing in…';
+  btn.disabled = true;
+
+  try {
+    const res    = await adminFetch('/api/admin/login', { method:'POST', body: JSON.stringify({ password: pwd }) });
+    const result = await res.json();
+    if (res.ok && result.success) {
+      localStorage.setItem('admin_token', 'Bearer ' + pwd);
+      showToast('✅ Login successful!', 'success');
+      showDashboard();
+    } else {
+      showToast(result.error || 'Incorrect password', 'error');
+      document.getElementById('adminPwd').value = '';
+    }
+  } catch {
+    showToast('Cannot connect to server. Is it running?', 'error');
+  } finally {
+    btn.textContent = 'Sign In to Dashboard';
+    btn.disabled = false;
+  }
+}
+
+async function logoutAdmin() {
+  try { await adminFetch('/api/admin/logout', { method:'POST' }); } catch {}
+  localStorage.removeItem('admin_token');
+  showToast('Logged out successfully', 'info');
+  hideDashboard();
+}
+
+function showDashboard() {
+  const overlay = document.getElementById('loginOverlay');
+  overlay.style.opacity = '0';
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    const shell = document.getElementById('adminShell');
+    shell.style.display = 'block';
+    shell.style.animation = 'fadeIn 0.4s ease';
+    loadData();
+  }, 450);
+}
+
+function hideDashboard() {
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginOverlay').style.opacity = '1';
+  document.getElementById('adminShell').style.display   = 'none';
+  document.getElementById('adminPwd').value = '';
+}
+
+// ══════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════
+let allAppointments = [];
+let activeAdminTab  = 'appts';
+
+async function fetchWithAuth(url) {
+  const res = await adminFetch(url);
+  if (res.status === 401) { hideDashboard(); return null; }
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function loadData() {
+  try {
+    allAppointments = await fetchWithAuth('/api/appointments');
+    if (!allAppointments) return;
+    updateStats();
+    renderApptTable();
+    loadAdminSettings();
+  } catch (err) {
+    showToast('Failed to load data: ' + err.message, 'error');
+  }
+}
+
+async function refreshData(btn) {
+  if (btn) btn.classList.add('spinning');
+  await loadData();
+  showToast('Data refreshed', 'info');
+  if (btn) setTimeout(() => btn.classList.remove('spinning'), 600);
+}
+
+// ══════════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════════════════
+function switchAdminTab(tab) {
+  activeAdminTab = tab;
+  document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tabAppts')?.classList.toggle('active', tab === 'appts');
+  document.getElementById('tabSettings')?.classList.toggle('active', tab === 'settings');
+  document.getElementById('panel-' + tab)?.classList.add('active');
+
+  // Sidebar active
+  document.getElementById('sideTabAppts')?.classList.toggle('active', tab === 'appts');
+  document.getElementById('sideTabSettings')?.classList.toggle('active', tab === 'settings');
+  updateStats();
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════════════════
+function updateStats() {
+  const ds = allAppointments;
+  if (!ds) return;
+  document.getElementById('lblTotal').textContent     = 'Appointments';
+  document.getElementById('statTotal').textContent    = ds.length;
+  document.getElementById('statPending').textContent  = ds.filter(r => r.status === 'Pending').length;
+  document.getElementById('statApproved').textContent = ds.filter(r => r.status === 'Approved').length;
+  document.getElementById('statRejected').textContent = ds.filter(r => r.status === 'Rejected').length;
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATUS UPDATES
+// ══════════════════════════════════════════════════════════
+
+
+async function updateAppointmentStatus(id, newStatus) {
+  try {
+    const res = await adminFetch(`/api/appointments/${id}/status`, { method:'PUT', body: JSON.stringify({ status: newStatus }) });
+    if (res.status === 401) return hideDashboard();
+    const result = await res.json();
+    if (result.success) {
+      const item = allAppointments.find(a => a.id === id);
+      if (item) item.status = newStatus;
+      updateStats(); renderApptTable();
+      showToast(`Appointment ${newStatus}`, 'success');
+    } else {
+      showToast('Failed to update: ' + (result.error || 'Unknown'), 'error');
+      renderApptTable();
+    }
+  } catch { showToast('Server error', 'error'); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  CONFIRM MODAL
+// ══════════════════════════════════════════════════════════
+let confirmCallback = null;
+function showConfirm(icon, title, msg, cb) {
+  document.getElementById('confirmIcon').textContent  = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent   = msg;
+  confirmCallback = cb;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmCallback = null;
+}
+async function executeConfirm() {
+  if (confirmCallback) await confirmCallback();
+  closeConfirm();
+}
+function confirmClear(type) {
+  showConfirm('🗑️',
+    'Clear All Appointments?',
+    'This will permanently delete ALL appointments. This cannot be undone.',
+    () => clearAllAppointments()
+  );
+}
+
+async function clearAllAppointments() {
+  try {
+    const res = await adminFetch('/api/appointments/clear', { method:'DELETE' });
+    if (res.status === 401) return hideDashboard();
+    const result = await res.json();
+    if (result.success) { allAppointments = []; updateStats(); renderApptTable(); showToast('All appointments cleared', 'success'); }
+  } catch { showToast('Failed to clear records', 'error'); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  HTML ESCAPE
+// ══════════════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABLE RENDERERS (desktop)
+// ══════════════════════════════════════════════════════════
+function renderTable() {
+  const search = (document.getElementById('searchBox')?.value || '').toLowerCase();
+  const filter = document.getElementById('filterStatus')?.value || '';
+  const tbody  = document.getElementById('tableBody');
+  if (!tbody) return;
+
+  let rows = (allApplications || []).filter(r => {
+    const matchSearch = !search || ['name','id','phone','service'].some(k => (r[k] || '').toLowerCase().includes(search));
+    const matchStatus = !filter || r.status === filter;
+    return matchSearch && matchStatus;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><span class="empty-icon">📋</span>No applications found.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = rows.map(r => {
+      const dateStr = r.date ? new Date(r.date).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+      return `<tr>
+        <td style="font-family:monospace;font-size:0.8rem;color:var(--cyan);">${r.id}</td>
+        <td><strong>${escHtml(r.name||'—')}</strong></td>
+        <td>${escHtml(r.phone||'—')}</td>
+        <td><span class="doctor-badge">${escHtml(r.service||'—')}</span></td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(r.notes||'')}">${escHtml(r.notes||'—')}</td>
+        <td>
+          <select class="status-select status-${r.status}" onchange="updateApplicationStatus('${r.id}',this.value)">
+            <option value="Pending"  ${r.status==='Pending' ?'selected':''}>⏳ Pending</option>
+            <option value="Approved" ${r.status==='Approved'?'selected':''}>✅ Approved</option>
+            <option value="Rejected" ${r.status==='Rejected'?'selected':''}>❌ Rejected</option>
+          </select>
+        </td>
+        <td style="font-size:0.82rem;">${dateStr}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Also update mobile cards
+  renderAppCards(rows);
+}
+
+function renderApptTable() {
+  const search = (document.getElementById('searchApptBox')?.value || '').toLowerCase();
+  const filter = document.getElementById('filterApptStatus')?.value || '';
+  const tbody  = document.getElementById('tableApptBody');
+  if (!tbody) return;
+
+  let rows = (allAppointments || []).filter(r => {
+    const matchSearch = !search || ['name','id','phone','doctor','reason'].some(k => (r[k] || '').toLowerCase().includes(search));
+    const matchStatus = !filter || r.status === filter;
+    return matchSearch && matchStatus;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><span class="empty-icon">📅</span>No appointments found.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = rows.map(r => {
+      const bookedAt = r.bookedAt ? new Date(r.bookedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+      return `<tr>
+        <td style="font-family:monospace;font-size:0.8rem;color:var(--cyan);">${r.id}</td>
+        <td><strong>${escHtml(r.name||'—')}</strong></td>
+        <td>${escHtml(r.phone||'—')}</td>
+        <td><span class="doctor-badge">${escHtml((r.doctor||'—').split('–')[0].trim())}</span></td>
+        <td><strong>${r.date||'—'}</strong></td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(r.reason||'')}">${escHtml(r.reason||'—')}</td>
+        <td>
+          <select class="status-select status-${r.status}" onchange="updateAppointmentStatus('${r.id}',this.value)">
+            <option value="Pending"  ${r.status==='Pending' ?'selected':''}>⏳ Pending</option>
+            <option value="Approved" ${r.status==='Approved'?'selected':''}>✅ Approved</option>
+            <option value="Rejected" ${r.status==='Rejected'?'selected':''}>❌ Rejected</option>
+          </select>
+        </td>
+        <td style="font-size:0.82rem;">${bookedAt}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Update mobile cards
+  renderApptCards(rows);
+}
+
+// ══════════════════════════════════════════════════════════
+//  MOBILE CARD RENDERERS
+// ══════════════════════════════════════════════════════════
+function statusBadge(status) {
+  const map = {
+    Pending:  'background:rgba(74,96,128,0.1);color:#4a6080;border:1px solid rgba(74,96,128,0.25)',
+    Approved: 'background:rgba(15,60,143,0.1);color:#0f3c8f;border:1px solid rgba(15,60,143,0.25)',
+    Rejected: 'background:rgba(10,22,40,0.1);color:#0a1628;border:1px solid rgba(10,22,40,0.25)',
+  };
+  return `<span style="${map[status]||''};padding:4px 12px;border-radius:20px;font-size:0.7rem;font-weight:700;white-space:nowrap;">${status||'—'}</span>`;
+}
+
+
+
+function renderApptCards(rows) {
+  const container = document.getElementById('apptCardsView');
+  if (!container) return;
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty"><span class="empty-icon">📅</span>No appointments found.</div>`;
+    return;
+  }
+  container.innerHTML = rows.map(r => {
+    const bookedAt = r.bookedAt ? new Date(r.bookedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    return `
+    <div class="data-card">
+      <div class="dc-top">
+        <div>
+          <div class="dc-name">${escHtml(r.name||'—')}</div>
+          <div class="dc-id">${r.id||''}</div>
+        </div>
+        ${statusBadge(r.status)}
+      </div>
+      <div class="dc-grid">
+        <div class="dc-field"><label>Phone</label><span>${escHtml(r.phone||'—')}</span></div>
+        <div class="dc-field"><label>Appt Date</label><span>${r.date||'—'}</span></div>
+        <div class="dc-field dc-full"><label>Doctor</label><span>${escHtml((r.doctor||'—').split('–')[0].trim())}</span></div>
+        ${r.reason ? `<div class="dc-field dc-full"><label>Reason</label><span>${escHtml(r.reason)}</span></div>` : ''}
+        <div class="dc-field dc-full"><label>Booked On</label><span>${bookedAt}</span></div>
+      </div>
+      <div class="dc-footer">
+        <label>Status:</label>
+        <select class="status-select status-${r.status}" onchange="updateAppointmentStatus('${r.id}',this.value)">
+          <option value="Pending"  ${r.status==='Pending' ?'selected':''}>⏳ Pending</option>
+          <option value="Approved" ${r.status==='Approved'?'selected':''}>✅ Approved</option>
+          <option value="Rejected" ${r.status==='Rejected'?'selected':''}>❌ Rejected</option>
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  EXPORT CSV
+// ══════════════════════════════════════════════════════════
+function exportCSV(type) {
+  const dataset = allAppointments;
+  if (!dataset?.length) { showToast('No records to export', 'warn'); return; }
+
+  const headers = ['Appointment ID','Patient Name','Phone','Email','Doctor','Date','Reason','Status','Booked At'];
+
+  const rows = dataset.map(r => {
+    const fields = [r.id, r.name, r.phone, r.email, r.doctor, r.date, r.reason, r.status, r.bookedAt];
+    return fields.map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',');
+  });
+
+  const csv = [headers.join(','), ...rows].join('\n');
+  const a   = document.createElement('a');
+  a.href    = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `smartcare_appointments_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast(`📥 Exported ${dataset.length} records`, 'success');
+}
+
+// ══════════════════════════════════════════════════════════
+//  ADMIN SETTINGS API
+// ══════════════════════════════════════════════════════════
+async function loadAdminSettings() {
+  try {
+    const res = await adminFetch('/api/admin/settings?key=geminiApiKey');
+    if (res.status === 401) return hideDashboard();
+    const data = await res.json();
+    document.getElementById('adminGeminiKey').value = data.geminiApiKey || '';
+  } catch (err) {
+    console.error('Failed to load settings', err);
+  }
+}
+
+async function saveAdminSettings() {
+  const value = document.getElementById('adminGeminiKey').value.trim();
+  const btn = document.querySelector('button[onclick="saveAdminSettings()"]');
+  btn.textContent = '⏳ Saving...';
+  btn.disabled = true;
+  try {
+    const res = await adminFetch('/api/admin/settings', {
+      method: 'POST',
+      body: JSON.stringify({ key: 'geminiApiKey', value: value })
+    });
+    if (res.status === 401) return hideDashboard();
+    const result = await res.json();
+    if (result.success) {
+      showToast('✅ Settings saved successfully', 'success');
+    } else {
+      showToast('Failed to save settings: ' + (result.error || 'Unknown'), 'error');
+    }
+  } catch {
+    showToast('Server error saving settings', 'error');
+  } finally {
+    btn.textContent = '💾 Save Settings';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
